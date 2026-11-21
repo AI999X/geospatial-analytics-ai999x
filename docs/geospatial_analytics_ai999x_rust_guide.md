@@ -1,6 +1,6 @@
 # geospatial-analytics: the Geospatial Analytics program, user guide
 
-**geospatial-analytics-ai999x 1.6.6**, Rust build: command line, desktop app and browser. **Creator / engineer:** Ibnul Jaif Farabi · **Company:** AI999X · support@ai999x.com
+**geospatial-analytics-ai999x 1.6.7**, Rust build: command line, desktop app and browser. **Creator / engineer:** Ibnul Jaif Farabi · **Company:** AI999X · support@ai999x.com
 
 Geospatial Analytics covers map projections and coordinates, geodesic distance and area, spatial statistics, remote-sensing indices, solar position and terrain, and urban and network analysis. This guide is about `geospatial-analytics`, the model as a self-contained program for Windows and Linux: 99 capabilities in 14 topics, answered on your own computer with no network, no Python and nothing else to install. The same compiled model runs in the AI999X desktop app and in the browser on the model's page (https://www.ai999x.com/models/geospatial-analytics-ai999x/); the Python package (`pip install geospatial-analytics-ai999x`) has its own guide. Every command output printed here is what the program printed.
 
@@ -96,7 +96,7 @@ Prints the model, its version and that this is the Rust build.
 
 ```shell
 $ geospatial-analytics --version
-geospatial-analytics-ai999x 1.6.6 (Rust build, ax-engine 1.6.6)
+geospatial-analytics-ai999x 1.6.7 (Rust build, ax-engine 1.6.7)
 ```
 
 ### 2.2 Ask in words
@@ -164,7 +164,7 @@ Geodesic destination point on the ellipsoid (direct problem)
   in   lon1     longitude of the start point (decimal degrees) []
   in   azimuth  initial azimuth, clockwise from north (decimal degrees) []
   in   distance geodesic distance travelled [m]
-  in   ellipsoid reference ellipsoid (choice) []
+  in   ellipsoid reference ellipsoid (default WGS84) (choice) []
   out  lat2     latitude of the destination (degrees) []
   out  lon2     longitude of the destination (degrees) []
   out  azimuth2 forward azimuth at the destination (degrees clockwise from north) []
@@ -197,16 +197,7 @@ $ geospatial-analytics solve geo_geodesic_destination lat1=52.2 lon1=0.12 azimut
 {"outcome":"SOLVED","message":"","value":52.8308364668,"unit":"","solved_for":"lat2","si":[["lat1",52.2],["lon1",0.12],["azimuth",45.0],["distance",100000.0]],"values":[["lat2",52.8308364668,""],["lon2",1.16914595053,""],["azimuth2",45.832536554,""]],"target":"lat2","phrase":"latitude of the destination (degrees)","assumptions":["start latitude strictly between -90 and 90","0 < distance <= 15000 km"],"name":"Geodesic destination point on the ellipsoid (direct problem)","equation":"Bessel's auxiliary sphere: solve b*I1(sigma) = s by Newton steps with the arc-length integral by Gauss-Legendre quadrature, then the longitude integral"}
 ```
 
-### 2.8 When an input is missing
-
-No number is guessed: the answer names what is missing, shows a complete call, and the program exits with status 1.
-
-```shell
-$ geospatial-analytics solve geo_geodesic_destination lat1=52.2 lon1=0.12 azimuth=45.0 "distance=100 km"
-NEEDS_INPUT: geo_geodesic_destination needs ellipsoid (reference ellipsoid). Example: solve('geo_geodesic_destination', lat1=52.2, lon1=0.12, azimuth=45, distance='100000 m', ellipsoid='WGS84').
-```
-
-### 2.9 Many questions at once
+### 2.8 Many questions at once
 
 One JSON request per line in, one JSON answer per line out, in order: for scripts, notebooks and agents (the program starts once). In PowerShell: Get-Content cases.jsonl | geospatial-analytics batch
 
@@ -547,7 +538,7 @@ $$
 | symbol |  | meaning | SI unit |
 |---|---|---|---|
 | `lat` | in | geodetic latitude (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `geocentric` | out | geocentric latitude (degrees) | - |
 | `reduced` | out | reduced (parametric) latitude (degrees) | - |
 | `conformal` | out | conformal latitude (degrees) | - |
@@ -586,7 +577,7 @@ $$
 | `X` | in | geocentric X | m |
 | `Y` | in | geocentric Y | m |
 | `Z` | in | geocentric Z | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat` | out | geodetic latitude (degrees) | - |
 | `lon` | out | longitude (degrees) | - |
 | `h` | out | ellipsoidal height | m |
@@ -623,7 +614,7 @@ $$
 | `lat` | in | geodetic latitude (decimal degrees) | - |
 | `lon` | in | longitude (decimal degrees) | - |
 | `h` | in | ellipsoidal height | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `X` | out | X (towards latitude 0, longitude 0) | m |
 | `Y` | out | Y (towards longitude 90 E) | m |
 | `Z` | out | Z (towards the north pole) | m |
@@ -663,7 +654,7 @@ $$
 | `lat` | in | latitude of the point (decimal degrees) | - |
 | `lon` | in | longitude of the point (decimal degrees) | - |
 | `h` | in | ellipsoidal height of the point | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `e` | out | east coordinate | m |
 | `n` | out | north coordinate | m |
 | `u` | out | up coordinate | m |
@@ -708,7 +699,7 @@ $$
 | `e` | in | east coordinate | m |
 | `n` | in | north coordinate | m |
 | `u` | in | up coordinate | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat` | out | latitude (degrees) | - |
 | `lon` | out | longitude (degrees) | - |
 | `h` | out | ellipsoidal height | m |
@@ -751,7 +742,7 @@ $$
 | `lat` | in | target latitude (decimal degrees) | - |
 | `lon` | in | target longitude (decimal degrees) | - |
 | `h` | in | target ellipsoidal height | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `azimuth` | out | azimuth (degrees clockwise from north) | - |
 | `elevation` | out | elevation angle (degrees, negative below the horizon) | - |
 | `slant_range` | out | straight-line distance | m |
@@ -828,7 +819,7 @@ $$
 | `lat` | in | latitude of the parallel (decimal degrees) | - |
 | `lon1` | in | first longitude (decimal degrees) | - |
 | `lon2` | in | second longitude (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `distance` | out | arc length along the parallel | m |
 | `radius` | out | radius of the parallel N cos(phi) | m |
 
@@ -862,7 +853,7 @@ $$
 |---|---|---|---|
 | `lats` | in | latitudes of the vertices in order (decimal degrees) | - |
 | `lons` | in | longitudes of the vertices in the same order (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `area` | out | enclosed area on the ellipsoid | m^2 |
 | `perimeter` | out | perimeter (sum of the geodesic edge lengths) | m |
 
@@ -895,7 +886,7 @@ $$
 | `lat2` | in | northern latitude (decimal degrees) | - |
 | `lon1` | in | western longitude (decimal degrees) | - |
 | `lon2` | in | eastern longitude (east of lon1) (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `area` | out | area of the cell | m^2 |
 | `fraction_of_ellipsoid` | out | area as a fraction of the ellipsoid's total surface | - |
 
@@ -932,7 +923,7 @@ $$
 | `lon1` | in | longitude of the start point (decimal degrees) | - |
 | `bearing` | in | constant bearing, clockwise from north (decimal degrees) | - |
 | `distance` | in | distance travelled | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat2` | out | latitude of the destination (degrees) | - |
 | `lon2` | out | longitude of the destination (degrees) | - |
 
@@ -969,7 +960,7 @@ $$
 | `lon1` | in | longitude of the start point (decimal degrees) | - |
 | `azimuth` | in | initial azimuth, clockwise from north (decimal degrees) | - |
 | `distance` | in | geodesic distance travelled | m |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat2` | out | latitude of the destination (degrees) | - |
 | `lon2` | out | longitude of the destination (degrees) | - |
 | `azimuth2` | out | forward azimuth at the destination (degrees clockwise from north) | - |
@@ -1006,7 +997,7 @@ $$
 |---|---|---|---|
 | `lat1` | in | first latitude (decimal degrees) | - |
 | `lat2` | in | second latitude (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `distance` | out | meridian arc length between the latitudes | m |
 | `m1` | out | meridian distance from the equator to lat1 (negative south) | m |
 | `m2` | out | meridian distance from the equator to lat2 (negative south) | m |
@@ -1043,7 +1034,7 @@ $$
 | `lon1` | in | longitude of the first point (decimal degrees) | - |
 | `lat2` | in | latitude of the second point (decimal degrees) | - |
 | `lon2` | in | longitude of the second point (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat_mid` | out | latitude of the midpoint (degrees) | - |
 | `lon_mid` | out | longitude of the midpoint (degrees) | - |
 | `distance` | out | length of the geodesic between the two points | m |
@@ -1079,7 +1070,7 @@ $$
 | symbol |  | meaning | SI unit |
 |---|---|---|---|
 | `lat` | in | latitude (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `M` | out | meridional radius of curvature | m |
 | `N` | out | prime-vertical radius of curvature | m |
 | `R_gauss` | out | Gaussian mean radius sqrt(M N) | m |
@@ -1115,7 +1106,7 @@ $$
 | `lon1` | in | longitude of the start point (decimal degrees) | - |
 | `lat2` | in | latitude of the end point (decimal degrees) | - |
 | `lon2` | in | longitude of the end point (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `distance` | out | rhumb-line length | m |
 | `bearing` | out | constant bearing (degrees clockwise from north) | - |
 
@@ -1430,7 +1421,7 @@ $$
 | `lat2` | in | second standard parallel (decimal degrees) | - |
 | `lat0` | in | latitude of origin (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `x` | out | easting | m |
@@ -1475,7 +1466,7 @@ $$
 | `lon` | in | longitude (decimal degrees) | - |
 | `lat0` | in | latitude of the centre (decimal degrees) | - |
 | `lon0` | in | longitude of the centre (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `x` | out | easting | m |
@@ -1596,7 +1587,7 @@ $$
 | `lat2` | in | second standard parallel (decimal degrees) | - |
 | `lat0` | in | latitude of origin (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `lat` | out | latitude (degrees) | - |
@@ -1639,7 +1630,7 @@ $$
 | `lat2` | in | second standard parallel (decimal degrees) | - |
 | `lat0` | in | latitude of origin (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `lat` | out | latitude (degrees) | - |
@@ -1680,7 +1671,7 @@ $$
 | `y` | in | northing | m |
 | `lon0` | in | central meridian (decimal degrees) | - |
 | `lat_ts` | in | latitude of true scale (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat` | out | latitude (degrees) | - |
 | `lon` | out | longitude (degrees) | - |
 
@@ -1717,7 +1708,7 @@ $$
 | `lon` | in | longitude (decimal degrees) | - |
 | `lat0` | in | latitude of the centre (decimal degrees) | - |
 | `lon0` | in | longitude of the centre (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `x` | out | easting | m |
@@ -1760,7 +1751,7 @@ $$
 | `lat2` | in | second standard parallel (decimal degrees) | - |
 | `lat0` | in | latitude of origin (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `x` | out | easting | m |
@@ -1840,7 +1831,7 @@ $$
 |---|---|---|---|
 | `lat` | in | latitude (decimal degrees) | - |
 | `lon` | in | longitude (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `easting` | out | UTM easting | m |
 | `northing` | out | UTM northing | m |
 | `zone` | out | UTM zone number | - |
@@ -1914,7 +1905,7 @@ $$
 | `lon` | in | longitude (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
 | `lat_ts` | in | latitude of true scale (standard parallel) (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `x` | out | easting | m |
 | `y` | out | northing | m |
 | `k` | out | point scale factor | - |
@@ -2026,7 +2017,7 @@ $$
 | `pole` | in | pole at the projection centre | - |
 | `lat_ts` | in | latitude of true scale (decimal degrees) | - |
 | `lon0` | in | longitude of the downward (north pole) or upward (south pole) y axis (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `x` | out | easting | m |
@@ -2067,7 +2058,7 @@ $$
 | `lat` | in | latitude (decimal degrees) | - |
 | `lon` | in | longitude (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `x` | out | easting | m |
 | `y` | out | northing | m |
 
@@ -2147,7 +2138,7 @@ $$
 | `lat0` | in | latitude of origin (decimal degrees) | - |
 | `lon0` | in | central meridian (decimal degrees) | - |
 | `k0` | in | scale factor on the central meridian | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `FE` | in | false easting (default 0) (optional) | m |
 | `FN` | in | false northing (default 0) (optional) | m |
 | `x` | out | easting | m |
@@ -2193,7 +2184,7 @@ $$
 | `northing` | in | UTM northing | m |
 | `zone` | in | UTM zone number | - |
 | `hemisphere` | in | hemisphere of the zone (N: false northing 0; S: false northing 10000 km) | - |
-| `ellipsoid` | in | reference ellipsoid | - |
+| `ellipsoid` | in | reference ellipsoid (default WGS84) (optional) | - |
 | `lat` | out | latitude (degrees) | - |
 | `lon` | out | longitude (degrees) | - |
 
